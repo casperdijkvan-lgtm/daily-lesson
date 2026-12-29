@@ -74,7 +74,7 @@ Deno.serve(async (req: Request) => {
     const payload = JSON.stringify({
       web_push: 8030,
       notification: {
-        title: "Lesson",
+        title: job.title,
         body: chars.length > 300 ? chars.slice(0, 299).join("").trimEnd() + "…" : job.text,
         navigate: `${APP}?l=${lesson}`,
       },

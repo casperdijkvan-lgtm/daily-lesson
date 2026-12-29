@@ -59,7 +59,12 @@ body.reader footer a { position: absolute; top: calc(4px + env(safe-area-inset-t
 #list li .view .row { margin-top: 6px; }
 #list li.off .body { opacity: .55; }
 .body { white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
-.editor textarea { background: var(--bg); box-shadow: none; }
+.category { color: var(--accent); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.title { font-weight: 600; overflow-wrap: anywhere; }
+#head { margin: 0 4px 18px; }
+#head p { margin: 0 0 4px; }
+#title { font-size: 26px; overflow-wrap: anywhere; }
+.editor textarea, .editor input { background: var(--bg); box-shadow: none; }
 .switch { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--soft); font-size: 15px; }
 .switch input { appearance: none; -webkit-appearance: none; flex: none; width: 46px; height: 28px; margin: 0; border-radius: 99px; background: light-dark(#d9d4cf, #4a4542); position: relative; cursor: pointer; transition: background .15s; }
 .switch input::after { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .2); transition: transform .15s; }

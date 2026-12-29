@@ -1,5 +1,8 @@
-function show(text, id) {
+function show(text, { id, title, category } = {}) {
   $("text").textContent = text;
+  $("head").hidden = !id;
+  $("title").textContent = title;
+  $("category").textContent = category;
   $("text").classList.toggle("short", text.length < 160);
   $("delete").hidden = !id;
   $("delete").onclick = attempt(async () => {
@@ -12,10 +15,10 @@ function show(text, id) {
 
 async function showLesson(url) {
   const id = new URL(url).searchParams.get("l");
-  const q = db.from("lesson_items").select("id,text");
+  const q = db.from("lesson_items").select("id,title,text,category");
   // Without a link: the lesson that was sent last.
   const [lesson] = ok(await (id ? q.eq("id", id) : q.not("last_sent_at", "is", null).order("last_sent_at", { ascending: false }).limit(1)));
-  show(lesson?.text ?? (id ? "This lesson no longer exists." : "Your first lesson will appear here."), lesson?.id);
+  show(lesson?.text ?? (id ? "This lesson no longer exists." : "Your first lesson will appear here."), lesson);
   scrollTo(0, 0);
 }
 

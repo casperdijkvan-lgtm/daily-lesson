@@ -26,10 +26,12 @@
 <main id="app" hidden>
   <div class="row"><h1>Lessons</h1><a href="./">Back to app</a></div>
   <form id="add">
-    <textarea id="new" rows="5" placeholder="Paste a lesson" aria-label="New lesson" aria-describedby="hint"></textarea>
+    <textarea id="new" rows="5" placeholder="Title on the first line&#10;Lesson below it" aria-label="New lesson: title on the first line, lesson below it" aria-describedby="hint"></textarea>
     <p id="hint" class="soft" style="margin:0">Adding several at once? Put --- on its own line between them.</p>
+    <input id="category" list="categories" maxlength="60" autocomplete="off" placeholder="Category" aria-label="Category" required>
     <button>Add</button>
   </form>
+  <datalist id="categories"></datalist>
   <input id="search" type="search" placeholder="Search" aria-label="Search lessons">
   <div class="row"><span id="count" class="soft"></span><button id="send" class="plain pill" type="button">Send one now</button></div>
   <ul id="list"></ul>
@@ -38,6 +40,8 @@
 <p id="status" class="toast" role="status"></p>
 <template id="card"><li>
   <div class="view">
+    <div class="category"></div>
+    <div class="title"></div>
     <div class="body"></div>
     <div class="row">
       <label class="switch"><input type="checkbox" class="active"> On</label>
@@ -45,7 +49,9 @@
     </div>
   </div>
   <div class="editor" hidden>
+    <input class="input-title" maxlength="100" autocomplete="off" placeholder="Title" aria-label="Title" style="margin-bottom:12px">
     <textarea class="input" aria-label="Lesson text"></textarea>
+    <input class="input-category" list="categories" maxlength="60" autocomplete="off" placeholder="Category" aria-label="Category" style="margin-top:12px">
     <div class="row" style="margin-top:12px"><button class="save" type="button">Save</button><button class="plain quiet cancel" type="button">Cancel</button></div>
   </div>
 </li></template>
