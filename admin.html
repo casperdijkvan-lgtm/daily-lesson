@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://xbnjqbavbibxccfrywhi.supabase.co; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Edit lessons</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<meta name="theme-color" content="#1f3d36">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<form id="login" hidden>
+  <h1>Daily Lesson</h1>
+  <p class="soft" style="margin:0">Sign in with the account you use for Vink.</p>
+  <input id="email" type="email" autocomplete="username" placeholder="Email" aria-label="Email" required>
+  <input id="password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+  <button>Sign in</button>
+</form>
+<main id="app" hidden>
+  <div class="row"><h1>Lessons</h1><a href="./">Back to app</a></div>
+  <form id="add">
+    <textarea id="new" rows="5" placeholder="Paste a lesson" aria-label="New lesson" aria-describedby="hint"></textarea>
+    <p id="hint" class="soft" style="margin:0">Adding several at once? Put --- on its own line between them.</p>
+    <button>Add</button>
+  </form>
+  <input id="search" type="search" placeholder="Search" aria-label="Search lessons">
+  <div class="row"><span id="count" class="soft"></span><button id="send" class="plain" type="button">Send one now</button></div>
+  <ul id="list"></ul>
+  <button id="signout" class="plain" type="button">Sign out</button>
+</main>
+<p id="status" class="toast" role="status"></p>
+<template id="card"><li>
+  <div class="view">
+    <div class="body"></div>
+    <div class="row">
+      <label class="switch"><input type="checkbox" class="active"> On</label>
+      <span><button class="plain edit" type="button">Edit</button> &nbsp; <button class="plain delete" type="button">Delete</button></span>
+    </div>
+  </div>
+  <div class="editor" hidden>
+    <textarea class="input" aria-label="Lesson text"></textarea>
+    <div class="row" style="margin-top:12px"><button class="save" type="button">Save</button><button class="plain cancel" type="button">Cancel</button></div>
+  </div>
+</li></template>
+<script src="supabase.js"></script>
+<script src="app.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

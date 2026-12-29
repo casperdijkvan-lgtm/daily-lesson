@@ -1,0 +1,35 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:root { --bg: #1f3d36; --card: #294b43; --line: #47675f; --text: #f4ecd8; --soft: #b9c4b4; }
+body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--text);
+  font: 17px/1.5 -apple-system, system-ui, sans-serif;
+  padding: calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); }
+body > * { max-width: 38rem; margin-inline: auto; }
+a { color: var(--text); }
+h1 { font-size: 24px; margin: 0; }
+button, input, textarea { font: inherit; border-radius: 10px; border: 0; }
+button { font-weight: 600; padding: 12px 16px; min-height: 44px; background: var(--text); color: var(--bg); cursor: pointer; }
+button.plain { background: none; color: var(--text); padding: 8px 4px; text-decoration: underline; }
+input:not([type=checkbox]), textarea { width: 100%; padding: 12px; background: var(--card); color: var(--text); border: 1px solid var(--line); }
+textarea { display: block; line-height: 1.45; resize: vertical; }
+::placeholder { color: var(--soft); }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.soft { color: var(--soft); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+#login { width: 100%; display: grid; gap: 12px; margin-top: 15dvh; }
+
+body.reader { display: flex; flex-direction: column; }
+body.reader main { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; padding-bottom: 32px; }
+body.reader footer { width: 100%; display: grid; gap: 12px; }
+#text { font: 20px/1.6 ui-serif, Georgia, serif; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+#text.short { font-size: 28px; line-height: 1.4; text-wrap: balance; }
+
+#add { display: grid; gap: 12px; margin: 24px auto; }
+#list { list-style: none; padding: 0; display: grid; gap: 12px; }
+#list li { background: var(--card); border-radius: 12px; padding: 14px 16px; }
+#list li.off .body { opacity: .55; }
+.body { white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.switch { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.switch input { width: 22px; height: 22px; accent-color: var(--text); }
+#status:empty { display: none; }
+#status.toast { position: sticky; bottom: calc(16px + env(safe-area-inset-bottom)); padding: 12px 16px; border-radius: 10px; background: var(--text); color: var(--bg); }
