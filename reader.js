@@ -1,10 +1,21 @@
+function show(text, id) {
+  $("text").textContent = text;
+  $("text").classList.toggle("short", text.length < 160);
+  $("delete").hidden = !id;
+  $("delete").onclick = attempt(async () => {
+    if (!confirm("Delete this lesson? This can't be undone.")) return;
+    ok(await db.from("lesson_items").delete().eq("id", id));
+    say("");
+    if ($("text").textContent === text) show("Lesson deleted."); // unless a new lesson was opened meanwhile
+  });
+}
+
 async function showLesson(url) {
   const id = new URL(url).searchParams.get("l");
-  const q = db.from("lesson_items").select("text");
+  const q = db.from("lesson_items").select("id,text");
   // Without a link: the lesson that was sent last.
   const [lesson] = ok(await (id ? q.eq("id", id) : q.not("last_sent_at", "is", null).order("last_sent_at", { ascending: false }).limit(1)));
-  $("text").textContent = lesson?.text ?? (id ? "This lesson no longer exists." : "Your first lesson will appear here.");
-  $("text").classList.toggle("short", $("text").textContent.length < 160);
+  show(lesson?.text ?? (id ? "This lesson no longer exists." : "Your first lesson will appear here."), lesson?.id);
   scrollTo(0, 0);
 }
 
