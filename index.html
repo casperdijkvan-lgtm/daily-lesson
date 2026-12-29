@@ -9,13 +9,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#f6f5f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161514" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="reader">
 <form id="login" hidden>
+  <img src="icon-180.png" alt="">
   <h1>Daily Lesson</h1>
   <p class="soft" style="margin:0">Sign in with the account you use for Vink.</p>
   <input id="email" type="email" autocomplete="username" placeholder="Email" aria-label="Email" required>
@@ -29,7 +30,7 @@
   <p id="install" class="soft" hidden>To get notifications on iPhone: tap Share, choose Add to Home Screen, then open the app from there.</p>
   <button id="allow" hidden>Allow notifications</button>
   <p id="status" role="status" style="margin:0"></p>
-  <a href="admin.html" class="soft">Edit lessons</a>
+  <a href="admin.html">Edit lessons</a>
 </footer>
 <script src="supabase.js"></script>
 <script src="app.js"></script>

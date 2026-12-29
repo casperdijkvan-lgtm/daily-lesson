@@ -9,13 +9,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#f6f5f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161514" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <form id="login" hidden>
+  <img src="icon-180.png" alt="">
   <h1>Daily Lesson</h1>
   <p class="soft" style="margin:0">Sign in with the account you use for Vink.</p>
   <input id="email" type="email" autocomplete="username" placeholder="Email" aria-label="Email" required>
@@ -30,9 +31,9 @@
     <button>Add</button>
   </form>
   <input id="search" type="search" placeholder="Search" aria-label="Search lessons">
-  <div class="row"><span id="count" class="soft"></span><button id="send" class="plain" type="button">Send one now</button></div>
+  <div class="row"><span id="count" class="soft"></span><button id="send" class="plain pill" type="button">Send one now</button></div>
   <ul id="list"></ul>
-  <button id="signout" class="plain" type="button">Sign out</button>
+  <button id="signout" class="plain quiet" type="button">Sign out</button>
 </main>
 <p id="status" class="toast" role="status"></p>
 <template id="card"><li>
@@ -40,12 +41,12 @@
     <div class="body"></div>
     <div class="row">
       <label class="switch"><input type="checkbox" class="active"> On</label>
-      <span><button class="plain edit" type="button">Edit</button> &nbsp; <button class="plain delete" type="button">Delete</button></span>
+      <span><button class="plain edit" type="button">Edit</button> <button class="plain quiet delete" type="button">Delete</button></span>
     </div>
   </div>
   <div class="editor" hidden>
     <textarea class="input" aria-label="Lesson text"></textarea>
-    <div class="row" style="margin-top:12px"><button class="save" type="button">Save</button><button class="plain cancel" type="button">Cancel</button></div>
+    <div class="row" style="margin-top:12px"><button class="save" type="button">Save</button><button class="plain quiet cancel" type="button">Cancel</button></div>
   </div>
 </li></template>
 <script src="supabase.js"></script>
