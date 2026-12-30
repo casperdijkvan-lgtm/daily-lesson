@@ -25,17 +25,21 @@ function addPage(text, lesson) {
   el(".text").textContent = text;
   el(".text").classList.toggle("short", text.length < 160);
   main.append(page);
-  if (!lesson) { for (const s of ["header", ".share", ".delete"]) el(s).remove(); return; }
+  if (!lesson) { for (const s of ["header", ".share", ".flag"]) el(s).remove(); return; }
   el("h1").textContent = lesson.title;
   el(".category").textContent = lesson.category;
   el(".share").onclick = attempt(async () => { say(""); await shareLesson(text, lesson.title); });
-  el(".delete").onclick = attempt(async () => {
-    if (!confirm("Delete this lesson? This can't be undone.")) return;
-    ok(await db.from("lesson_items").delete().eq("id", lesson.id));
-    lessons = lessons.filter((l) => l !== lesson);
-    page.remove();
-    if (lessons.length) say("Lesson deleted."); else addPage("Lesson deleted.");
-    showDay();
+  // Flagged lessons are not sent; you keep, change or delete them on the edit page.
+  const flag = el(".flag"), showFlag = () => flag.setAttribute("aria-pressed", !!lesson.flagged_at);
+  showFlag();
+  flag.onclick = attempt(async () => {
+    flag.disabled = true;
+    try {
+      const flagged_at = lesson.flagged_at ? null : new Date().toISOString();
+      Object.assign(lesson, ok(await db.from("lesson_items").update({ flagged_at }).eq("id", lesson.id).select("flagged_at").single()));
+    } finally { flag.disabled = false; }
+    showFlag();
+    say(lesson.flagged_at ? "Flagged. You can deal with it on the edit page." : "Flag removed.");
   });
 }
 
@@ -46,7 +50,7 @@ async function showLessons(id, refreshing) {
   const turn = ++turns;
   busy++;
   try {
-    const q = () => db.from("lesson_items").select("id,title,text,category,last_sent_at");
+    const q = () => db.from("lesson_items").select("id,title,text,category,last_sent_at,flagged_at");
     const list = (ok(await q().not("last_sent_at", "is", null).order("last_sent_at", { ascending: false }).limit(RECENT))).reverse();
     const older = (id) => id && !list.some((l) => l.id === id);
     // An old notification: that lesson comes before the recent ones.

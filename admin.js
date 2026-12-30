@@ -1,6 +1,7 @@
-const FIELDS = "id,title,text,category,active,created_at,last_sent_at";
+const FIELDS = "id,title,text,category,active,created_at,last_sent_at,flagged_at";
 const VIEWS = {
   all: ["All lessons", () => true],
+  flagged: ["Flagged", (l) => l.flagged_at],
   waiting: ["Not sent yet", (l) => l.active && !l.last_sent_at],
   sent: ["Sent", (l) => l.last_sent_at],
   off: ["Switched off", (l) => !l.active],
@@ -14,6 +15,7 @@ const SORTS = {
 let lessons = [], times, devices = 0;
 let view = "overview"; // or a key of VIEWS, or "in:<category>"
 let open = null; // the lesson in the editor, or "new"
+const wide = matchMedia("(min-width: 900px)"); // list and lesson side by side
 let scrolled = 0; // where the list was on the phone before a lesson covered it
 
 // An iPad also calls itself a Mac, but it has a touch screen.
@@ -58,7 +60,10 @@ function renderOverview() {
   const n = times.per_day, waiting = inView("waiting").length, off = inView("off").length;
   const days = Math.ceil(waiting / n);
   const stat = (name, value, note) => el("div", { className: "panel" }, el("dt", {}, name), el("dd", {}, String(value)), el("dd", {}, note));
+  const flagged = inView("flagged").length;
   $("stats").replaceChildren(
+    ...flagged ? [el("div", { className: "panel flagged" }, el("dt", {}, count(flagged, "flagged lesson")),
+      el("dd", {}, el("button", { type: "button", className: "pill plain", onclick: () => { go("flagged"); if (wide.matches) show(shown()[0]); } }, "Review")))] : [],
     stat("Sent today", lessons.filter((l) => l.last_sent_at && daysAgo(l.last_sent_at) === 0).length,
       n ? `${n} a day, ${times.from}–${times.until}` : "Notifications are off"),
     stat("Not sent yet", waiting, !waiting ? "Every lesson has had its turn" : n ? `About ${count(days, "day")} at ${n} a day` : "Notifications are off"),
@@ -88,7 +93,7 @@ function renderList() {
 
 function item(l, onclick) {
   const b = el("button", { type: "button", className: l.active ? "item" : "item off", onclick }, el("b", {}, l.title), el("span", { className: "body" }, l.text),
-    el("span", { className: "meta" }, `${l.category} · ${l.last_sent_at ? "Sent " + when(l.last_sent_at) : "Not sent yet"}${l.active ? "" : " · Off"}`));
+    el("span", { className: "meta" }, `${l.category} · ${l.last_sent_at ? "Sent " + when(l.last_sent_at) : "Not sent yet"}${l.active ? "" : " · Off"}${l.flagged_at ? " · Flagged" : ""}`));
   b.dataset.id = l.id;
   if (l === open) b.setAttribute("aria-current", "true");
   return el("li", {}, b);
@@ -106,7 +111,8 @@ const mayLeave = () => !changed() || confirm("Discard your changes?");
 
 function go(v) {
   if (!mayLeave()) return;
-  if (v === "sent" || view === "sent") $("sort").value = v === "sent" ? "sent" : "created";
+  const bySent = (v) => v === "sent" || v === "flagged";
+  if (bySent(v) || bySent(view)) $("sort").value = bySent(v) ? "sent" : "created";
   view = v;
   $("search").value = "";
   edit(null);
@@ -136,6 +142,7 @@ function edit(l) {
   $("title").value = l?.title ?? "";
   $("text").value = l?.text ?? "";
   $("category").value = l?.category ?? (view.startsWith("in:") ? view.slice(3) : "");
+  $("flag").hidden = true;
   if (l && !isNew) facts();
   render();
   for (const t of [$("text"), $("texts")]) { t.style.height = ""; grow(t); }
@@ -146,6 +153,8 @@ function edit(l) {
 
 function facts() {
   $("active").checked = open.active;
+  $("flag").hidden = !open.flagged_at;
+  if (open.flagged_at) $("flagged").textContent = `Flagged ${when(open.flagged_at)}.`;
   const rows = [["Last sent", open.last_sent_at ? when(open.last_sent_at) : "not yet"], ["Added", when(open.created_at)], ["Length", count(open.text.trim().split(/\s+/).length, "word")]];
   $("facts").replaceChildren(...rows.flatMap(([a, b]) => [el("dt", {}, a), el("dd", {}, b)]));
 }
@@ -166,8 +175,9 @@ const parse = () => $("texts").value.split(/^\s*---\s*$/m).map((t) => t.trim()).
 
 function saveButton() {
   const n = $("many").hidden ? 1 : parse().length;
-  $("save").textContent = open !== "new" ? "Save" : n === 1 ? "Add lesson" : `Add ${count(n, "lesson")}`;
+  $("save").textContent = open !== "new" ? (open?.flagged_at ? "Save and remove flag" : "Save") : n === 1 ? "Add lesson" : `Add ${count(n, "lesson")}`;
   $("save").disabled = !changed();
+  $("keep").disabled = changed();
 }
 
 async function save() {
@@ -181,6 +191,7 @@ async function save() {
   if (!category) { $("category").focus(); return say("Choose a category first."); }
   const target = open;
   if (target !== "new") {
+    if (target.flagged_at) return handle(target, "Saved.", () => change(target, { ...one, category, flagged_at: null }));
     await change(target, { ...one, category });
     return say("Saved.");
   }
@@ -197,6 +208,21 @@ async function change(l, fields) {
   Object.assign(l, ok(await db.from("lesson_items").update(fields).eq("id", l.id).select(FIELDS).single()));
   render();
   if (open === l) { facts(); saveButton(); }
+}
+
+async function remove(l) {
+  ok(await db.from("lesson_items").delete().eq("id", l.id));
+  lessons = lessons.filter((x) => x !== l);
+  if (open === l) edit(null); else render();
+}
+
+// Deals with a flagged lesson. In the list of flagged lessons the next one opens by itself.
+async function handle(l, done, work) {
+  const list = shown(), at = list.indexOf(l), next = list[at + 1] ?? list[at - 1] ?? null;
+  await work();
+  if (view === "flagged" && (open === l || !open)) edit(next);
+  const left = inView("flagged").length;
+  say(`${done} ${left ? `${count(left, "flagged lesson")} left.` : "No flagged lessons left."}`);
 }
 
 // ── Notification times ──────────────────────────────────────────────────────
@@ -216,7 +242,7 @@ async function saveTimes() {
 
 async function sendNow() {
   const id = ok(await db.rpc("lesson_send_now"));
-  if (!id) return say("There are no lessons switched on.");
+  if (!id) return say("There are no lessons to send.");
   const l = lessons.find((l) => l.id === id);
   if (l) l.last_sent_at = new Date().toISOString();
   render();
@@ -242,6 +268,7 @@ async function load(mayApply = () => true) {
     if (!open) return edit(null);
     for (const k of ["title", "text", "category"]) $(k).value = open[k];
     facts();
+    saveButton();
   }
   render();
 }
@@ -286,11 +313,11 @@ withLogin(async () => {
   $("delete").onclick = attempt(async () => {
     const l = open;
     if (!confirm(`Delete “${l.title}”? This can't be undone.`)) return;
-    ok(await db.from("lesson_items").delete().eq("id", l.id));
-    lessons = lessons.filter((x) => x !== l);
-    if (open === l) edit(null); else render();
+    if (l.flagged_at) return handle(l, "Deleted.", () => remove(l));
+    await remove(l);
     say("Deleted.");
   });
+  $("keep").onclick = attempt(async () => { const l = open; await handle(l, "Flag removed.", () => change(l, { flagged_at: null })); });
   $("times").onsubmit = attempt(async (e) => { e.preventDefault(); await saveTimes(); });
   $("send").onclick = attempt(sendNow);
   $("signout").onclick = attempt(async () => { ok(await db.auth.signOut({ scope: "local" })); location.reload(); });
