@@ -4,7 +4,8 @@ function show(text, { id, title, category } = {}) {
   $("title").textContent = title;
   $("category").textContent = category;
   $("text").classList.toggle("short", text.length < 160);
-  $("delete").hidden = !id;
+  $("share").hidden = $("delete").hidden = !id;
+  $("share").onclick = attempt(async () => { say(""); await shareLesson(text, title); });
   $("delete").onclick = attempt(async () => {
     if (!confirm("Delete this lesson? This can't be undone.")) return;
     ok(await db.from("lesson_items").delete().eq("id", id));
