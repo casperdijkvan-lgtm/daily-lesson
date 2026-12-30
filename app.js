@@ -3,6 +3,7 @@ const db = supabase.createClient("https://xbnjqbavbibxccfrywhi.supabase.co", "sb
 const $ = (id) => document.getElementById(id);
 const say = (t) => { $("status").textContent = t; };
 const ok = ({ data, error }) => { if (error) throw error; return data; };
+const daysAgo = (d) => Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5);
 const attempt = (fn) => async (...a) => {
   try { await fn(...a); } catch (e) { say("Did not work: " + e.message); }
 };

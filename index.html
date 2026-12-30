@@ -23,7 +23,7 @@
   <input id="password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
   <button>Sign in</button>
 </form>
-<main id="app" tabindex="0" aria-label="Recent lessons, newest first" hidden></main>
+<main id="app" tabindex="0" aria-label="Recent lessons, newest last" hidden></main>
 <template id="page"><section>
   <header><p class="category"></p><h1></h1></header>
   <div class="lesson">
@@ -33,7 +33,7 @@
   </div>
 </section></template>
 <footer>
-  <p id="position" class="soft" hidden></p>
+  <p id="day" class="soft" hidden></p>
   <p id="install" class="soft" hidden>To get notifications on iPhone: tap Share, choose Add to Home Screen, then open the app from there.</p>
   <button id="allow" hidden>Allow notifications</button>
   <p id="status" role="status" style="margin:0"></p>

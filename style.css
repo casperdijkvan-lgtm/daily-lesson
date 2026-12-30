@@ -48,7 +48,7 @@ body.reader section { flex: 0 0 100%; min-width: 0; display: flex; flex-directio
 body.reader section::before, body.reader section::after { content: ""; margin: auto; }
 body.reader footer { width: 100%; display: grid; gap: 12px; text-align: center; padding: 12px 20px calc(20px + env(safe-area-inset-bottom)); }
 body.reader footer p { margin: 0; }
-#position { font-size: 14px; }
+#day { font-size: 14px; }
 /* Small and quiet on purpose; the tap area stays 44px. */
 body.reader footer a { position: absolute; top: calc(4px + env(safe-area-inset-top)); right: 6px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--soft); opacity: .55; }
 .lesson { position: relative; }

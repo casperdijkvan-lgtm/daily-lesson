@@ -25,7 +25,6 @@ function el(tag, props, ...children) {
   return e;
 }
 const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-const daysAgo = (d) => Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5);
 function when(iso) {
   const d = new Date(iso), ago = daysAgo(d), time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
   if (ago < 2) return `${ago === 1 ? "yesterday" : "today"} ${time}`;

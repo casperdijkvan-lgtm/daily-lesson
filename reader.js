@@ -5,10 +5,19 @@ let lessons = [], at = 0, turns = 0, busy = 0;
 const current = () => Math.round(main.scrollLeft / main.clientWidth);
 const go = (i) => main.scrollTo({ left: i * main.clientWidth, behavior: "instant" });
 
-function showPosition() {
+// "Today", "Yesterday", "2 days ago", and before that the date.
+function dayName(sent) {
+  const ago = daysAgo(sent), d = new Date(sent);
+  if (ago < 3) return ["Today", "Yesterday", "2 days ago"][Math.max(ago, 0)];
+  const year = d.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
+  return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year });
+}
+
+function showDay() {
   at = current();
-  $("position").hidden = lessons.length < 2;
-  $("position").textContent = `${Math.min(at + 1, lessons.length)} of ${lessons.length}`;
+  const sent = lessons[Math.min(at, lessons.length - 1)]?.last_sent_at;
+  $("day").hidden = !sent;
+  $("day").textContent = sent ? dayName(sent) : "";
 }
 
 function addPage(text, lesson) {
@@ -26,30 +35,30 @@ function addPage(text, lesson) {
     lessons = lessons.filter((l) => l !== lesson);
     page.remove();
     if (lessons.length) say("Lesson deleted."); else addPage("Lesson deleted.");
-    showPosition();
+    showDay();
   });
 }
 
-// The lessons that were sent last, newest first; swiping left goes back in time.
+// The lessons that were sent last, with the newest at the right; swiping right goes back in time.
 // With an id (from a notification) it opens at that lesson. A refresh only moves you
 // when you are looking at the newest lesson and there is a newer one.
 async function showLessons(id, refreshing) {
   const turn = ++turns;
   busy++;
   try {
-    const q = () => db.from("lesson_items").select("id,title,text,category");
-    const list = ok(await q().not("last_sent_at", "is", null).order("last_sent_at", { ascending: false }).limit(RECENT));
+    const q = () => db.from("lesson_items").select("id,title,text,category,last_sent_at");
+    const list = (ok(await q().not("last_sent_at", "is", null).order("last_sent_at", { ascending: false }).limit(RECENT))).reverse();
     const older = (id) => id && !list.some((l) => l.id === id);
-    // An old notification: that lesson comes after the recent ones.
+    // An old notification: that lesson comes before the recent ones.
     let last = !refreshing && older(id) ? ok(await q().eq("id", id)) : [];
     if (turn !== turns) return; // a newer request took over
     if (refreshing) {
-      const here = current() ? lessons[current()] : undefined;
+      const here = current() < lessons.length - 1 ? lessons[current()] : undefined;
       id = here?.id;
       if (older(id)) last = [here];
     }
-    const fresh = [...list, ...last], same = main.children.length && JSON.stringify(fresh) === JSON.stringify(lessons);
-    if (refreshing && same) return;
+    const fresh = [...last, ...list], same = main.children.length && JSON.stringify(fresh) === JSON.stringify(lessons);
+    if (refreshing && same) return showDay(); // it can be a day later by now
     if (!same) {
       lessons = fresh;
       main.replaceChildren();
@@ -58,8 +67,8 @@ async function showLessons(id, refreshing) {
     }
     const i = lessons.findIndex((l) => l.id === id);
     say(id && i < 0 ? "This lesson no longer exists." : "");
-    go(Math.max(i, 0));
-    showPosition();
+    go(i < 0 ? lessons.length - 1 : i);
+    showDay();
   } finally {
     busy--;
   }
@@ -107,7 +116,7 @@ withLogin(async () => {
   main.addEventListener("scroll", () => {
     if (current() === at) return;
     say("");
-    showPosition();
+    showDay();
   }, { passive: true });
   document.addEventListener("visibilitychange", refresh);
   await setUpPush();
