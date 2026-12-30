@@ -89,5 +89,18 @@ withLogin(async () => {
     const id = ok(await db.rpc("lesson_send_now"));
     say(id ? "Sent to your phone." : "There are no lessons switched on.");
   });
+  const minutes = (t) => t.split(":")[0] * 60 + +t.split(":")[1];
+  $("times").onsubmit = attempt(async (e) => {
+    e.preventDefault();
+    const from = $("from").value, until = $("until").value, n = +$("per-day").value, room = minutes(until) - minutes(from);
+    if (room <= 0) return say("The end time must be later than the start time.");
+    if (room < 15 * Math.max(n, 1)) return say("Too little time: every lesson needs at least 15 minutes.");
+    ok(await db.rpc("lesson_save_times", { p_from: from, p_until: until, p_per_day: n }));
+    say(n ? "Saved. This applies from today." : "Saved. You won't get lessons until you change this.");
+  });
   $("signout").onclick = attempt(async () => { ok(await db.auth.signOut({ scope: "local" })); location.reload(); });
+  const times = ok(await db.rpc("lesson_times"));
+  $("from").value = times.from;
+  $("until").value = times.until;
+  $("per-day").value = times.per_day;
 });

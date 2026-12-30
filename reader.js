@@ -1,26 +1,76 @@
-function show(text, { id, title, category } = {}) {
-  $("text").textContent = text;
-  $("head").hidden = !id;
-  $("title").textContent = title;
-  $("category").textContent = category;
-  $("text").classList.toggle("short", text.length < 160);
-  $("share").hidden = $("delete").hidden = !id;
-  $("share").onclick = attempt(async () => { say(""); await shareLesson(text, title); });
-  $("delete").onclick = attempt(async () => {
+const RECENT = 20;
+const main = $("app");
+let lessons = [], at = 0, turns = 0, busy = 0;
+
+const current = () => Math.round(main.scrollLeft / main.clientWidth);
+const go = (i) => main.scrollTo({ left: i * main.clientWidth, behavior: "instant" });
+
+function showPosition() {
+  at = current();
+  $("position").hidden = lessons.length < 2;
+  $("position").textContent = `${Math.min(at + 1, lessons.length)} of ${lessons.length}`;
+}
+
+function addPage(text, lesson) {
+  const page = $("page").content.cloneNode(true).firstElementChild, el = (s) => page.querySelector(s);
+  el(".text").textContent = text;
+  el(".text").classList.toggle("short", text.length < 160);
+  main.append(page);
+  if (!lesson) { for (const s of ["header", ".share", ".delete"]) el(s).remove(); return; }
+  el("h1").textContent = lesson.title;
+  el(".category").textContent = lesson.category;
+  el(".share").onclick = attempt(async () => { say(""); await shareLesson(text, lesson.title); });
+  el(".delete").onclick = attempt(async () => {
     if (!confirm("Delete this lesson? This can't be undone.")) return;
-    ok(await db.from("lesson_items").delete().eq("id", id));
-    say("");
-    if ($("text").textContent === text) show("Lesson deleted."); // unless a new lesson was opened meanwhile
+    ok(await db.from("lesson_items").delete().eq("id", lesson.id));
+    lessons = lessons.filter((l) => l !== lesson);
+    page.remove();
+    if (lessons.length) say("Lesson deleted."); else addPage("Lesson deleted.");
+    showPosition();
   });
 }
 
-async function showLesson(url) {
-  const id = new URL(url).searchParams.get("l");
-  const q = db.from("lesson_items").select("id,title,text,category");
-  // Without a link: the lesson that was sent last.
-  const [lesson] = ok(await (id ? q.eq("id", id) : q.not("last_sent_at", "is", null).order("last_sent_at", { ascending: false }).limit(1)));
-  show(lesson?.text ?? (id ? "This lesson no longer exists." : "Your first lesson will appear here."), lesson);
-  scrollTo(0, 0);
+// The lessons that were sent last, newest first; swiping left goes back in time.
+// With an id (from a notification) it opens at that lesson. A refresh only moves you
+// when you are looking at the newest lesson and there is a newer one.
+async function showLessons(id, refreshing) {
+  const turn = ++turns;
+  busy++;
+  try {
+    const q = () => db.from("lesson_items").select("id,title,text,category");
+    const list = ok(await q().not("last_sent_at", "is", null).order("last_sent_at", { ascending: false }).limit(RECENT));
+    const older = (id) => id && !list.some((l) => l.id === id);
+    // An old notification: that lesson comes after the recent ones.
+    let last = !refreshing && older(id) ? ok(await q().eq("id", id)) : [];
+    if (turn !== turns) return; // a newer request took over
+    if (refreshing) {
+      const here = current() ? lessons[current()] : undefined;
+      id = here?.id;
+      if (older(id)) last = [here];
+    }
+    const fresh = [...list, ...last], same = main.children.length && JSON.stringify(fresh) === JSON.stringify(lessons);
+    if (refreshing && same) return;
+    if (!same) {
+      lessons = fresh;
+      main.replaceChildren();
+      for (const l of lessons) addPage(l.text, l);
+      if (!lessons.length) addPage("Your first lesson will appear here.");
+    }
+    const i = lessons.findIndex((l) => l.id === id);
+    say(id && i < 0 ? "This lesson no longer exists." : "");
+    go(Math.max(i, 0));
+    showPosition();
+  } finally {
+    busy--;
+  }
+}
+
+const linkedId = (url) => new URL(url).searchParams.get("l");
+
+// The app stays open in the background for days: fetch the newest lessons when it comes back.
+async function refresh() {
+  if (document.hidden || busy) return;
+  try { await showLessons(null, true); } catch {} // no connection yet: keep what is there
 }
 
 const b64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -34,7 +84,7 @@ async function saveDevice(sub) {
 async function setUpPush() {
   if (!("serviceWorker" in navigator)) return;
   const reg = await navigator.serviceWorker.register("sw.js");
-  navigator.serviceWorker.addEventListener("message", attempt((e) => showLesson(e.data.url)));
+  navigator.serviceWorker.addEventListener("message", attempt((e) => showLessons(linkedId(e.data.url))));
   if (!("PushManager" in window) || !("Notification" in window)) { $("install").hidden = false; return; }
 
   const key = ok(await db.rpc("lesson_public_key"));
@@ -53,6 +103,12 @@ async function setUpPush() {
 }
 
 withLogin(async () => {
-  await showLesson(location.href);
+  await showLessons(linkedId(location.href));
+  main.addEventListener("scroll", () => {
+    if (current() === at) return;
+    say("");
+    showPosition();
+  }, { passive: true });
+  document.addEventListener("visibilitychange", refresh);
   await setUpPush();
 });

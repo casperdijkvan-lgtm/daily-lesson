@@ -32,6 +32,16 @@
     <button>Add</button>
   </form>
   <datalist id="categories"></datalist>
+  <form id="times">
+    <h2>Notifications</h2>
+    <p class="soft">Lessons arrive at random moments between these times.</p>
+    <div>
+      <label>From <input id="from" type="time" required></label>
+      <label>Until <input id="until" type="time" required></label>
+      <label>Per day <input id="per-day" type="number" inputmode="numeric" min="0" max="20" required></label>
+    </div>
+    <button class="plain pill">Save</button>
+  </form>
   <input id="search" type="search" placeholder="Search" aria-label="Search lessons">
   <div class="row"><span id="count" class="soft"></span><button id="send" class="plain pill" type="button">Send one now</button></div>
   <ul id="list"></ul>

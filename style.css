@@ -37,22 +37,37 @@ textarea { display: block; line-height: 1.45; resize: vertical; }
 #login p { margin-bottom: 12px !important; }
 #login:not([hidden]) ~ footer > a { display: none; }
 
-body.reader { display: flex; flex-direction: column; }
-body.reader main { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; padding-block: 24px; }
-body.reader footer { width: 100%; display: grid; gap: 12px; text-align: center; }
+body.reader #login { width: calc(100% - 40px); margin-top: calc(24px + 10dvh + env(safe-area-inset-top)); }
+
+/* One lesson per page, side by side; a long lesson scrolls inside its own page. */
+body.reader { display: flex; flex-direction: column; height: 100dvh; padding: 0; }
+body.reader main { flex: 1; min-height: 0; width: 100%; max-width: none; margin-top: calc(44px + env(safe-area-inset-top)); display: flex; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; outline-offset: -2px;
+  mask-image: linear-gradient(transparent, #000 16px calc(100% - 16px), transparent); }
+body.reader section { flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; overflow: hidden auto; scroll-snap-align: start; scroll-snap-stop: always; scrollbar-width: none;
+  padding: 16px max(20px, calc(50% - 19rem)) 24px; }
+body.reader section::before, body.reader section::after { content: ""; margin: auto; }
+body.reader footer { width: 100%; display: grid; gap: 12px; text-align: center; padding: 12px 20px calc(20px + env(safe-area-inset-bottom)); }
+body.reader footer p { margin: 0; }
+#position { font-size: 14px; }
 /* Small and quiet on purpose; the tap area stays 44px. */
 body.reader footer a { position: absolute; top: calc(4px + env(safe-area-inset-top)); right: 6px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--soft); opacity: .55; }
 .lesson { position: relative; }
 /* Beside the quote mark, where there is never text. */
-#share, #delete { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--soft); opacity: .55; }
-#share { right: 54px; }
-#text { font: 19px/1.62 ui-serif, Georgia, serif; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-#text:not(:empty) { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 28px 26px 32px; box-shadow: var(--high); }
-#text:not(:empty)::before { content: "\201C"; content: "\201C" / ""; display: block; height: 38px; font: 84px/1 Georgia, serif; color: var(--accent); margin-left: -4px; }
-#text.short { font-size: 27px; line-height: 1.4; }
+.lesson .share, .lesson .delete { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--soft); opacity: .55; }
+.lesson .share { right: 54px; }
+section .text { font: 19px/1.62 ui-serif, Georgia, serif; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+section .text:not(:empty) { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 28px 26px 32px; box-shadow: var(--high); }
+section .text:not(:empty)::before { content: "\201C"; content: "\201C" / ""; display: block; height: 38px; font: 84px/1 Georgia, serif; color: var(--accent); margin-left: -4px; }
+section .text.short { font-size: 27px; line-height: 1.4; }
 
 #add { display: grid; gap: 12px; margin: 20px auto 28px; }
 #add .soft { font-size: 15px; }
+#times { display: grid; gap: 12px; justify-items: start; margin: 0 0 28px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; box-shadow: var(--low); }
+#times h2 { font-size: 17px; margin: 0; }
+#times p { font-size: 15px; margin: -8px 0 0; }
+#times div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
+#times label { font-size: 15px; color: var(--soft); min-width: 0; }
+#times input { -webkit-appearance: none; appearance: none; min-width: 0; height: 48px; margin-top: 4px; padding: 0 10px; background: var(--bg); box-shadow: none; }
 #search { margin-bottom: 12px; }
 #list { list-style: none; padding: 0; margin: 12px 0 20px; display: grid; gap: 12px; }
 #list li { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px 8px; box-shadow: var(--low); }
@@ -62,9 +77,9 @@ body.reader footer a { position: absolute; top: calc(4px + env(safe-area-inset-t
 .body { white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .category { color: var(--accent); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 .title { font-weight: 600; overflow-wrap: anywhere; }
-#head { margin: 0 4px 18px; }
-#head p { margin: 0 0 4px; }
-#title { font-size: 26px; overflow-wrap: anywhere; }
+section header { margin: 0 4px 18px; }
+section header p { margin: 0 0 4px; }
+section h1 { font-size: 26px; overflow-wrap: anywhere; }
 .editor textarea, .editor input { background: var(--bg); box-shadow: none; }
 .switch { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--soft); font-size: 15px; }
 .switch input { appearance: none; -webkit-appearance: none; flex: none; width: 46px; height: 28px; margin: 0; border-radius: 99px; background: light-dark(#d9d4cf, #4a4542); position: relative; cursor: pointer; transition: background .15s; }
