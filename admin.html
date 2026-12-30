@@ -13,8 +13,9 @@
 <meta name="theme-color" content="#161514" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css">
 </head>
-<body>
+<body class="admin">
 <form id="login" hidden>
   <img src="icon-180.png" alt="">
   <h1>Daily Lesson</h1>
@@ -24,47 +25,73 @@
   <button>Sign in</button>
 </form>
 <main id="app" hidden>
-  <div class="row"><h1>Lessons</h1><a href="./">Back to app</a></div>
-  <form id="add">
-    <textarea id="new" rows="5" placeholder="Title on the first line&#10;Lesson below it" aria-label="New lesson: title on the first line, lesson below it" aria-describedby="hint"></textarea>
-    <p id="hint" class="soft" style="margin:0">Adding several at once? Put --- on its own line between them.</p>
-    <input id="category" list="categories" maxlength="60" autocomplete="off" placeholder="Category" aria-label="Category" required>
-    <button>Add</button>
-  </form>
-  <datalist id="categories"></datalist>
-  <form id="times">
-    <h2>Notifications</h2>
-    <p class="soft">Lessons arrive at random moments between these times.</p>
-    <div>
-      <label>From <input id="from" type="time" required></label>
-      <label>Until <input id="until" type="time" required></label>
-      <label>Per day <input id="per-day" type="number" inputmode="numeric" min="0" max="20" required></label>
+  <nav aria-label="Lessons">
+    <div class="row head"><h1>Lessons</h1><button id="create" type="button">New lesson</button></div>
+    <div id="views"></div>
+    <div class="foot"><a href="./">Back to app</a><button id="signout" class="plain quiet" type="button">Sign out</button></div>
+  </nav>
+
+  <section id="overview" aria-label="Overview">
+    <dl id="stats"></dl>
+    <div class="panel"><h2>Categories</h2><div id="bars"></div></div>
+    <div class="panel"><h2>Last sent</h2><ul id="recent"></ul></div>
+    <form id="times" class="panel">
+      <h2>Notifications</h2>
+      <p class="soft">Lessons arrive at random moments between these times.</p>
+      <div class="fields">
+        <label>From <input id="from" type="time" required></label>
+        <label>Until <input id="until" type="time" required></label>
+        <label>Per day <input id="per-day" type="number" inputmode="numeric" min="0" max="20" required></label>
+      </div>
+      <div class="row"><button>Save</button><button id="send" class="plain" type="button">Send a random one now</button></div>
+    </form>
+  </section>
+
+  <section id="browse" aria-label="List of lessons">
+    <div class="tools">
+      <input id="search" type="search" placeholder="Search" aria-label="Search lessons">
+      <div class="row"><span id="count" class="soft" role="status"></span>
+        <select id="sort" aria-label="Sort by">
+          <option value="created">Newest first</option>
+          <option value="sent">Last sent first</option>
+          <option value="title">Title A–Z</option>
+          <option value="long">Longest first</option>
+        </select></div>
     </div>
-    <button class="plain pill">Save</button>
-  </form>
-  <input id="search" type="search" placeholder="Search" aria-label="Search lessons">
-  <div class="row"><span id="count" class="soft"></span><button id="send" class="plain pill" type="button">Send one now</button></div>
-  <ul id="list"></ul>
-  <button id="signout" class="plain quiet" type="button">Sign out</button>
+    <ul id="list"></ul>
+  </section>
+
+  <section id="detail" aria-label="Lesson">
+    <div id="nothing" class="soft">
+      <p>Choose a lesson to read or change it.</p>
+      <dl class="mac-only">
+        <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Previous or next lesson</dd>
+        <dt><kbd>N</kbd></dt><dd>New lesson</dd>
+        <dt><kbd>/</kbd></dt><dd>Search</dd>
+        <dt><kbd>⌘</kbd> <kbd>S</kbd></dt><dd>Save</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Close</dd>
+      </dl>
+    </div>
+    <form id="editor" hidden>
+      <div class="row"><button id="close" class="plain" type="button">Close</button>
+        <label id="switch" class="switch">Send this lesson <input id="active" type="checkbox"></label>
+        <button id="several" class="plain" type="button">Add several at once</button></div>
+      <fieldset id="one">
+        <label>Title <input id="title" maxlength="100" autocomplete="off"></label>
+        <label>Lesson <textarea id="text" rows="6"></textarea></label>
+      </fieldset>
+      <fieldset id="many" hidden>
+        <label>Lessons <textarea id="texts" rows="12" aria-describedby="hint" placeholder="First title&#10;First lesson&#10;---&#10;Second title&#10;Second lesson"></textarea></label>
+        <p id="hint" class="soft">Title on the first line, the lesson below it. Put --- on its own line between lessons.</p>
+      </fieldset>
+      <label>Category <input id="category" list="categories" maxlength="60" autocomplete="off"></label>
+      <datalist id="categories"></datalist>
+      <dl id="facts"></dl>
+      <div class="row"><button id="save">Save</button><button id="delete" class="plain quiet" type="button">Delete</button></div>
+    </form>
+  </section>
 </main>
 <p id="status" class="toast" role="status"></p>
-<template id="card"><li>
-  <div class="view">
-    <div class="category"></div>
-    <div class="title"></div>
-    <div class="body"></div>
-    <div class="row">
-      <label class="switch"><input type="checkbox" class="active"> On</label>
-      <span><button class="plain edit" type="button">Edit</button> <button class="plain quiet delete" type="button">Delete</button></span>
-    </div>
-  </div>
-  <div class="editor" hidden>
-    <input class="input-title" maxlength="100" autocomplete="off" placeholder="Title" aria-label="Title" style="margin-bottom:12px">
-    <textarea class="input" aria-label="Lesson text"></textarea>
-    <input class="input-category" list="categories" maxlength="60" autocomplete="off" placeholder="Category" aria-label="Category" style="margin-top:12px">
-    <div class="row" style="margin-top:12px"><button class="save" type="button">Save</button><button class="plain quiet cancel" type="button">Cancel</button></div>
-  </div>
-</li></template>
 <script src="supabase.js"></script>
 <script src="app.js"></script>
 <script src="admin.js"></script>
