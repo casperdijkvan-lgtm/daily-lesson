@@ -23,7 +23,6 @@ function showDay() {
 function addPage(text, lesson) {
   const page = $("page").content.cloneNode(true).firstElementChild, el = (s) => page.querySelector(s);
   el(".text").textContent = text;
-  el(".text").classList.toggle("short", text.length < 160);
   main.append(page);
   if (!lesson) { for (const s of ["header", ".share", ".flag"]) el(s).remove(); return; }
   el("h1").textContent = lesson.title;

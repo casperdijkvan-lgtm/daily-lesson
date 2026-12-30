@@ -60,7 +60,6 @@ body.reader footer a { position: absolute; top: calc(4px + env(safe-area-inset-t
 section .text { font: 19px/1.62 ui-serif, Georgia, serif; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 section .text:not(:empty) { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 28px 26px 32px; box-shadow: var(--high); }
 section .text:not(:empty)::before { content: "\201C"; content: "\201C" / ""; display: block; height: 38px; font: 84px/1 Georgia, serif; color: var(--accent); margin-left: -4px; }
-section .text.short { font-size: 27px; line-height: 1.4; }
 
 .category { color: var(--accent); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
 section header { margin: 0 4px 18px; }
