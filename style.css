@@ -53,10 +53,12 @@ body.reader footer p { margin: 0; }
 body.reader footer a { position: absolute; top: calc(4px + env(safe-area-inset-top)); right: 6px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--soft); opacity: .55; }
 .lesson { position: relative; }
 /* Beside the quote mark, where there is never text. */
-.lesson .share, .lesson .flag { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--soft); opacity: .55; }
-.lesson .share { right: 54px; }
-.lesson .flag[aria-pressed=true] { color: var(--accent); opacity: 1; }
-.lesson .flag[aria-pressed=true] svg { fill: currentColor; }
+.lesson .more { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--soft); opacity: .7; }
+.lesson .flagged { position: absolute; top: 24px; right: 58px; color: var(--accent); fill: currentColor; }
+.menu { position: absolute; z-index: 1; top: 54px; right: 14px; min-width: 190px; padding: 6px; background: light-dark(#fff, #302d2b); border: 1px solid light-dark(#eae7e3, #45403d); border-radius: 16px; box-shadow: 0 8px 32px rgb(0 0 0 / .22); }
+.menu button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px; border-radius: 10px; color: var(--text); font-weight: 500; }
+.menu svg { color: var(--soft); }
+@media (hover: hover) { .menu button:hover { background: var(--accent-soft); } }
 section .text { font: 19px/1.62 ui-serif, Georgia, serif; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 section .text:not(:empty) { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 28px 26px 32px; box-shadow: var(--high); }
 section .text:not(:empty)::before { content: "\201C"; content: "\201C" / ""; display: block; height: 38px; font: 84px/1 Georgia, serif; color: var(--accent); margin-left: -4px; }

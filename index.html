@@ -28,8 +28,12 @@
   <header><p class="category"></p><h1></h1></header>
   <div class="lesson">
     <p class="text"></p>
-    <button class="plain share" type="button" aria-label="Share as image" title="Share as image"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.5L12 3l4 3.5M7.5 10H5v11h14V10h-2.5"/></svg></button>
-    <button class="plain flag" type="button" aria-label="Flag this lesson" title="Flag this lesson"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h13l-3 4.5 3 4.5H5"/></svg></button>
+    <svg class="flagged" hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Flagged"><path d="M5 21V4h13l-3 4.5 3 4.5H5"/></svg>
+    <button class="plain more" type="button" aria-label="More" title="More" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
+    <div class="menu" hidden>
+      <button class="plain share" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.5L12 3l4 3.5M7.5 10H5v11h14V10h-2.5"/></svg>Share as image</button>
+      <button class="plain flag" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h13l-3 4.5 3 4.5H5"/></svg><span></span></button>
+    </div>
   </div>
 </section></template>
 <footer>

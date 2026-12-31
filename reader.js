@@ -20,19 +20,38 @@ function showDay() {
   $("day").textContent = sent ? dayName(sent) : "";
 }
 
+function closeMenu() {
+  const menu = main.querySelector(".menu:not([hidden])");
+  if (!menu) return;
+  menu.hidden = true;
+  const more = menu.parentElement.querySelector(".more");
+  more.setAttribute("aria-expanded", false);
+  if (menu.contains(document.activeElement)) more.focus({ preventScroll: true });
+}
+
 function addPage(text, lesson) {
   const page = $("page").content.cloneNode(true).firstElementChild, el = (s) => page.querySelector(s);
   el(".text").textContent = text;
   main.append(page);
-  if (!lesson) { for (const s of ["header", ".share", ".flag"]) el(s).remove(); return; }
+  if (!lesson) { for (const s of ["header", ".flagged", ".more", ".menu"]) el(s).remove(); return; }
   // A short text needs no title. The notification does the same (supabase/005_short.sql).
   if ([...text].length <= 100) el("h1").remove(); else el("h1").textContent = lesson.title;
   el(".category").textContent = lesson.category;
-  el(".share").onclick = attempt(async () => { say(""); await shareLesson(text, lesson.title); });
+  el(".more").onclick = () => {
+    const opening = el(".menu").hidden;
+    closeMenu();
+    el(".menu").hidden = !opening;
+    el(".more").setAttribute("aria-expanded", opening);
+  };
+  el(".share").onclick = attempt(async () => { closeMenu(); say(""); await shareLesson(text, lesson.title); });
   // Flagged lessons are not sent; you keep, change or delete them on the edit page.
-  const flag = el(".flag"), showFlag = () => flag.setAttribute("aria-pressed", !!lesson.flagged_at);
+  const flag = el(".flag"), showFlag = () => {
+    el(".flagged").toggleAttribute("hidden", !lesson.flagged_at);
+    flag.querySelector("span").textContent = lesson.flagged_at ? "Remove flag" : "Flag";
+  };
   showFlag();
   flag.onclick = attempt(async () => {
+    closeMenu();
     flag.disabled = true;
     try {
       const flagged_at = lesson.flagged_at ? null : new Date().toISOString();
@@ -119,9 +138,13 @@ withLogin(async () => {
   await showLessons(linkedId(location.href));
   main.addEventListener("scroll", () => {
     if (current() === at) return;
+    closeMenu();
     say("");
     showDay();
   }, { passive: true });
+  // pointerdown, because on an iPhone a tap on plain text gives no click.
+  document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".more, .menu")) closeMenu(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
   document.addEventListener("visibilitychange", refresh);
   await setUpPush();
 });
