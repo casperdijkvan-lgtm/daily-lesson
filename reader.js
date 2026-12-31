@@ -25,7 +25,8 @@ function addPage(text, lesson) {
   el(".text").textContent = text;
   main.append(page);
   if (!lesson) { for (const s of ["header", ".share", ".flag"]) el(s).remove(); return; }
-  el("h1").textContent = lesson.title;
+  // A short text needs no title. The notification does the same (supabase/005_short.sql).
+  if ([...text].length <= 100) el("h1").remove(); else el("h1").textContent = lesson.title;
   el(".category").textContent = lesson.category;
   el(".share").onclick = attempt(async () => { say(""); await shareLesson(text, lesson.title); });
   // Flagged lessons are not sent; you keep, change or delete them on the edit page.

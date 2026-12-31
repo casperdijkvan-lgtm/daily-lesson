@@ -86,8 +86,8 @@
         <label>Lessons <textarea id="texts" rows="12" aria-describedby="hint" placeholder="First title&#10;First lesson&#10;---&#10;Second title&#10;Second lesson"></textarea></label>
         <p id="hint" class="soft">Title on the first line, the lesson below it. Put --- on its own line between lessons.</p>
       </fieldset>
-      <label>Category <input id="category" list="categories" maxlength="60" autocomplete="off"></label>
-      <datalist id="categories"></datalist>
+      <label class="pick">Category <select id="category"></select></label>
+      <label id="new-category" hidden>New category <input id="category-name" maxlength="60" autocomplete="off"></label>
       <dl id="facts"></dl>
       <div class="row"><button id="save">Save</button><button id="delete" class="plain quiet" type="button">Delete</button></div>
     </form>

@@ -52,7 +52,7 @@ function render() {
   };
   $("views").replaceChildren(link("overview", "Overview"), ...Object.keys(VIEWS).map((v) => link(v, VIEWS[v][0])),
     el("h2", {}, "Categories"), ...categories().map((c) => link("in:" + c, c)));
-  $("categories").replaceChildren(...categories().map((c) => new Option("", c)));
+  pickCategory();
   if (view === "overview") renderOverview(); else renderList();
 }
 
@@ -100,7 +100,21 @@ function item(l, onclick) {
 }
 
 // ── Editor ──────────────────────────────────────────────────────────────────
-const values = () => ({ title: $("title").value.trim(), text: $("text").value.trim(), category: $("category").value.trim() });
+const NEW = " new"; // can't be a real category: those never start with a space
+function category() {
+  if ($("category").value !== NEW) return $("category").value.trim();
+  const name = $("category-name").value.trim();
+  return categories().find((c) => c.toLowerCase() === name.toLowerCase()) ?? name;
+}
+// Fills the menu with the categories there are now, and chooses one (or keeps what was chosen).
+function pickCategory(c = $("category").value) {
+  $("category").replaceChildren(new Option("Choose a category", ""), ...categories().map((c) => new Option(c, c)), new Option("New category…", NEW));
+  $("category").value = c;
+  if ($("category").selectedIndex < 0) $("category").value = "";
+  if (c !== NEW) $("category-name").value = "";
+  $("new-category").hidden = c !== NEW;
+}
+const values = () => ({ title: $("title").value.trim(), text: $("text").value.trim(), category: category() });
 function changed() {
   if (!open) return false;
   const v = values();
@@ -141,7 +155,7 @@ function edit(l) {
   $("texts").value = "";
   $("title").value = l?.title ?? "";
   $("text").value = l?.text ?? "";
-  $("category").value = l?.category ?? (view.startsWith("in:") ? view.slice(3) : "");
+  pickCategory(l?.category ?? (view.startsWith("in:") ? view.slice(3) : ""));
   $("flag").hidden = true;
   if (l && !isNew) facts();
   render();
@@ -188,18 +202,26 @@ async function save() {
     if (!title || !text) return say(items.length > 1 || !$("many").hidden ? `No lesson below the title “${title.slice(0, 40)}”.` : "A lesson needs a title and a text.");
     if (title.length > 100) return say(`This title is longer than 100 characters: “${title.slice(0, 40)}…”`);
   }
-  if (!category) { $("category").focus(); return say("Choose a category first."); }
+  if (!category) {
+    const isNew = $("category").value === NEW;
+    $(isNew ? "category-name" : "category").focus();
+    return say(isNew ? "Give the new category a name." : "Choose a category first.");
+  }
   const target = open;
   if (target !== "new") {
-    if (target.flagged_at) return handle(target, "Saved.", () => change(target, { ...one, category, flagged_at: null }));
-    await change(target, { ...one, category });
+    const store = async (more) => {
+      await change(target, { ...one, category, ...more });
+      if (open === target) pickCategory(category);
+    };
+    if (target.flagged_at) return handle(target, "Saved.", () => store({ flagged_at: null }));
+    await store();
     return say("Saved.");
   }
   const added = ok(await db.from("lesson_items").insert(items.map((i) => ({ ...i, category }))).select(FIELDS));
   lessons.unshift(...added);
   if (open === "new") {
     edit("new"); // empty again, ready for the next one
-    $("category").value = category;
+    pickCategory(category);
   } else render();
   say(added.length === 1 ? "Lesson added." : `${added.length} lessons added.`);
 }
@@ -266,7 +288,8 @@ async function load(mayApply = () => true) {
   if (open && open !== "new") {
     open = lessons.find((l) => l.id === open.id) ?? null;
     if (!open) return edit(null);
-    for (const k of ["title", "text", "category"]) $(k).value = open[k];
+    for (const k of ["title", "text"]) $(k).value = open[k];
+    pickCategory(open.category);
     facts();
     saveButton();
   }
@@ -304,6 +327,10 @@ withLogin(async () => {
   $("close").onclick = () => { if (mayLeave()) edit(null); };
   $("several").onclick = () => several($("many").hidden);
   $("editor").oninput = (e) => { if (e.target.matches("textarea")) grow(e.target); saveButton(); };
+  $("category").onchange = () => {
+    pickCategory();
+    if ($("category").value === NEW) $("category-name").focus();
+  };
   $("editor").onsubmit = attempt(async (e) => { e.preventDefault(); await save(); });
   $("active").onchange = attempt(async () => {
     const l = open, active = $("active").checked;

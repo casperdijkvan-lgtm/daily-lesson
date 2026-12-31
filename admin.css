@@ -64,6 +64,9 @@ body:not(.mac) .mac-only { display: none; }
 #flag { flex-wrap: nowrap; background: var(--accent-soft); border-radius: 14px; padding: 12px 14px 12px 16px; font-size: 15px; }
 #flag p { margin: 0; }
 #flag button { flex: none; background: var(--card); }
+.pick { position: relative; }
+.admin #category { width: 100%; min-height: 0; padding: 13px 40px 13px 16px; font-size: 17px; line-height: 1.5; text-align: left; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--low); appearance: none; -webkit-appearance: none; }
+.pick::after { content: ""; position: absolute; right: 18px; bottom: 23px; width: 8px; height: 8px; border: solid var(--soft); border-width: 0 2px 2px 0; rotate: 45deg; pointer-events: none; }
 #hint { font-size: 15px; margin: -8px 0 0; }
 #facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 20px; font-size: 15px; }
 #facts dt { color: var(--soft); }
@@ -124,6 +127,8 @@ body:not(.mac) .mac-only { display: none; }
   .admin form label > :is(input, textarea) { font-size: 15px; }
   .admin select { min-height: 32px; font-size: 13px; }
   .admin :is(#text, #texts) { padding: 16px 18px; }
+  .admin #category { padding: 8px 36px 8px 12px; font-size: 15px; border-radius: 10px; }
+  .pick::after { right: 15px; bottom: 17px; }
   .admin #title { font-size: 20px; }
   .admin #text { font-size: 18px; }
   .admin h2 { font-size: 15px; }
