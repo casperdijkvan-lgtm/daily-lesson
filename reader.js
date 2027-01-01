@@ -1,6 +1,6 @@
 const RECENT = 20;
 const main = $("app");
-let lessons = [], at = 0, turns = 0, busy = 0;
+let lessons = [], at = 0, turns = 0, busy = 0, seeing;
 
 const current = () => Math.round(main.scrollLeft / main.clientWidth);
 const go = (i) => main.scrollTo({ left: i * main.clientWidth, behavior: "instant" });
@@ -15,9 +15,20 @@ function dayName(sent) {
 
 function showDay() {
   at = current();
-  const sent = lessons[Math.min(at, lessons.length - 1)]?.last_sent_at;
+  const lesson = lessons[Math.min(at, lessons.length - 1)], sent = lesson?.last_sent_at;
   $("day").hidden = !sent;
-  $("day").textContent = sent ? dayName(sent) : "";
+  $("date").textContent = sent ? dayName(sent) : "";
+  // The dot stays while you read, and is gone when you come back to this lesson.
+  $("new").hidden = !sent || lesson.seen_sent_at === sent;
+  clearTimeout(seeing);
+  if (!$("new").hidden) seeing = setTimeout(() => markSeen(lesson), 1000); // not when you only swipe past it
+}
+
+async function markSeen(lesson) {
+  if (document.hidden) return;
+  try {
+    Object.assign(lesson, ok(await db.from("lesson_items").update({ seen_sent_at: lesson.last_sent_at }).eq("id", lesson.id).select("seen_sent_at").single()));
+  } catch {} // no connection: it stays new until next time
 }
 
 function closeMenu() {
@@ -69,7 +80,7 @@ async function showLessons(id, refreshing) {
   const turn = ++turns;
   busy++;
   try {
-    const q = () => db.from("lesson_items").select("id,title,text,category,last_sent_at,flagged_at");
+    const q = () => db.from("lesson_items").select("id,title,text,category,last_sent_at,flagged_at,seen_sent_at");
     const list = (ok(await q().not("last_sent_at", "is", null).order("last_sent_at", { ascending: false }).limit(RECENT))).reverse();
     const older = (id) => id && !list.some((l) => l.id === id);
     // An old notification: that lesson comes before the recent ones.
